@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PWA Icon Generator</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f9fafb;
+    }
+    .generator {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #1f2937;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #6b7280;
+      margin-bottom: 30px;
+    }
+    canvas {
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      margin-right: 10px;
+    }
+    .button:hover {
+      background: #1d4ed8;
+    }
+    .instructions {
+      background: #f3f4f6;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+    .instructions h3 {
+      margin-top: 0;
+      color: #374151;
+    }
+    .instructions ol {
+      color: #4b5563;
+      line-height: 1.8;
+    }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .preview-item {
+      text-align: center;
+    }
+    .preview-item canvas {
+      width: 100%;
+      height: auto;
+      margin: 0;
+    }
+    .preview-item span {
+      display: block;
+      margin-top: 5px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="generator">
+    <h1>PWA Icon Generator</h1>
+    <p class="subtitle">Generate all required icon sizes for your Progressive Web App</p>
+
+    <div id="preview-grid" class="preview-grid"></div>
+
+    <button class="button" onclick="generateIcons()">Generate All Icons</button>
+    <button class="button" onclick="downloadAll()">Download All</button>
+
+    <div class="instructions">
+      <h3>Instructions:</h3>
+      <ol>
+        <li>Click "Generate All Icons" to create icons in all required sizes</li>
+        <li>Click "Download All" to download each icon individually</li>
+        <li>Save the downloaded icons to the <code>/public/icons/</code> folder</li>
+        <li>The icons feature a blue gradient background with "SJ" text representing Smackky Jackzz</li>
+        <li>Icons are designed to be maskable and work on all platforms</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+    const canvases = {};
+
+    function generateIcons() {
+      const grid = document.getElementById('preview-grid');
+      grid.innerHTML = '';
+
+      sizes.forEach(size => {
+        const container = document.createElement('div');
+        container.className = 'preview-item';
+
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Create gradient background
+        const gradient = ctx.createLinearGradient(0, 0, size, size);
+        gradient.addColorStop(0, '#2563eb');
+        gradient.addColorStop(1, '#1d4ed8');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, size, size);
+
+        // Add safe zone for maskable icons (80% of size)
+        const safeZone = size * 0.8;
+        const padding = (size - safeZone) / 2;
+
+        // Draw "SJ" text
+        ctx.fillStyle = 'white';
+        ctx.font = `bold ${size * 0.35}px Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SJ', size / 2, size / 2);
+
+        canvases[size] = canvas;
+
+        container.appendChild(canvas);
+        const label = document.createElement('span');
+        label.textContent = `${size}x${size}`;
+        container.appendChild(label);
+
+        grid.appendChild(container);
+      });
+    }
+
+    function downloadAll() {
+      sizes.forEach(size => {
+        const canvas = canvases[size];
+        if (canvas) {
+          canvas.toBlob(blob => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `icon-${size}x${size}.png`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+        }
+      });
+    }
+
+    // Auto-generate on load
+    window.addEventListener('load', generateIcons);
+  </script>
+</body>
+</html>
